@@ -1,0 +1,100 @@
+/* Design tokens for Dark Reading Room (default) and Clinical Light modes */
+
+:root,
+[data-theme="dark"] {
+  --bg-app: #0b0f14;
+  --bg-surface: #121821;
+  --bg-elevated: #19222e;
+  --bg-viewport: #06090d;
+  --border-subtle: #243040;
+  --border-strong: #334358;
+
+  --text-primary: #eef2f6;
+  --text-secondary: #9fb0c4;
+  --text-muted: #708299;
+
+  --accent-primary: #22d3ee;
+  --accent-primary-hover: #06b6d4;
+  --accent-contrast: #06131a;
+
+  --status-ok: #34d399;
+  --status-warn: #fbbf24;
+  --status-danger: #f87171;
+
+  --scrollbar-track: #0e141c;
+  --scrollbar-thumb: #2b394b;
+  --focus-ring: rgba(34, 211, 238, 0.45);
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] {
+  --bg-app: #f3f6f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef2f6;
+  --bg-viewport: #10161e;
+  --border-subtle: #d8e1eb;
+  --border-strong: #b7c6d6;
+
+  --text-primary: #101a26;
+  --text-secondary: #43556b;
+  --text-muted: #65788f;
+
+  --accent-primary: #0284c7;
+  --accent-primary-hover: #0369a1;
+  --accent-contrast: #ffffff;
+
+  --status-ok: #059669;
+  --status-warn: #d97706;
+  --status-danger: #dc2626;
+
+  --scrollbar-track: #e9eff5;
+  --scrollbar-thumb: #b9c7d6;
+  --focus-ring: rgba(2, 132, 199, 0.35);
+  --shadow-soft: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.mono-num {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

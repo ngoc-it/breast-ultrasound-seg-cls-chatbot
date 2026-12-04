@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Chẩn Đoán Siêu Âm Vú BUSI - Phân Đoạn &amp; Phân Loại</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/variables.css" />
+  <link rel="stylesheet" href="/static/css/layout.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+</head>
+<body>
+  <header class="clinical-header">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true">
+        <i data-lucide="scan-search"></i>
+      </span>
+      <div>
+        <h1 class="brand-title">Trạm Chẩn Đoán Siêu Âm Vú BUSI</h1>
+        <p class="brand-subtitle">Phân đoạn tổn thương &amp; Hỏi đáp lâm sàng tuyến vú</p>
+      </div>
+    </div>
+
+    <div class="header-status-group">
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ phòng đọc phim">
+        <i data-lucide="moon" id="themeIcon"></i>
+        <span id="themeLabel">Tối</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workstation-grid">
+    <section class="imaging-pane" aria-label="Trạm xem ảnh siêu âm và chỉ số tổn thương">
+      <div class="pane-toolbar">
+        <div class="layer-tabs" role="tablist" aria-label="Lớp hiển thị ảnh">
+          <button type="button" class="layer-tab is-active" data-layer="overlay" role="tab" aria-selected="true">Lớp phủ</button>
+          <button type="button" class="layer-tab" data-layer="contour" role="tab" aria-selected="false">Đường viền</button>
+          <button type="button" class="layer-tab" data-layer="original" role="tab" aria-selected="false">Ảnh gốc</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="inline-control" for="thresholdInput">
+            <span>Ngưỡng</span>
+            <input type="range" id="thresholdInput" min="0.10" max="0.90" step="0.05" value="0.34" />
+            <output id="thresholdValue" class="mono-num">0.34</output>
+          </label>
+          <button type="button" class="secondary-btn" id="reanalyzeBtn" disabled>
+            <i data-lucide="refresh-cw"></i>
+            <span>Cập nhật</span>
+          </button>
+          <button type="button" class="primary-btn" id="uploadTriggerBtn">
+            <i data-lucide="upload"></i>
+            <span>Tải ảnh siêu âm</span>
+          </button>
+          <input type="file" id="imageFileInput" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff" hidden />
+        </div>
+      </div>
+
+      <div class="viewer-stage" id="viewerStage">
+        <div class="empty-dropzone" id="emptyDropzone">
+          <i data-lucide="image-plus" class="dropzone-icon"></i>
+          <h2>Đưa ảnh siêu âm tuyến vú vào đây</h2>
+          <p>Hỗ trợ PNG, JPG, BMP, TIF.</p>
+        </div>
+
+        <div class="canvas-viewport is-hidden" id="canvasViewport">
+          <img id="baseImageLayer" alt="Ảnh siêu âm gốc" class="viewport-img" />
+          <img id="activeImageLayer" alt="Lớp phân tích siêu âm" class="viewport-img overlay-img" />
+          <div class="loading-scrim is-hidden" id="loadingScrim">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Đang chạy mô hình phân đoạn...</span>
+          </div>
+        </div>
+
+        <div class="viewer-footer is-hidden" id="viewerFooter">
+          <label class="inline-control" for="opacityInput">
+            <span>Độ đậm lớp phủ</span>
+            <input type="range" id="opacityInput" min="0" max="100" value="85" />
+            <output id="opacityValue" class="mono-num">85%</output>
+          </label>
+          <div class="zoom-controls">
+            <button type="button" class="icon-btn-sm" id="zoomOutBtn" title="Thu nhỏ">
+              <i data-lucide="zoom-out"></i>
+            </button>
+            <span class="mono-num zoom-readout" id="zoomReadout">100%</span>
+            <button type="button" class="icon-btn-sm" id="zoomInBtn" title="Phóng to">
+              <i data-lucide="zoom-in"></i>
+            </button>
+            <button type="button" class="icon-btn-sm" id="zoomResetBtn" title="Mặc định">
+              <i data-lucide="maximize-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="morphometrics-panel" aria-label="Chỉ số hình thái học và phân loại">
+        <div class="metrics-section">
+          <h3 class="panel-heading">Chỉ số phân đoạn</h3>
+          <dl class="metrics-grid metrics-grid-3" id="segMetricsGrid">
+            <div class="metric-item">
+              <dt>Số vùng nghi ngờ</dt>
+              <dd class="mono-num" id="metricLesions">--</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Diện tích tổn thương</dt>
+              <dd class="mono-num" id="metricAreaRatio">--</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Tỉ lệ Cao / Rộng</dt>
+              <dd class="mono-num" id="metricAspect">--</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="classification-section">
+          <h3 class="panel-heading">Phân loại lành / ác tính</h3>
+          <div class="cls-status-box" id="clsResultBox">
+            <p class="cls-placeholder">Tải ảnh lên để kiểm tra trạng thái phân loại.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chat-pane" aria-label="Trợ lý hỏi đáp lâm sàng">
+      <div class="context-pin" id="contextPinBar">
+        <i data-lucide="activity"></i>
+        <span id="contextPinText">Chưa có ca chụp nào được nạp. Bạn có thể hỏi kiến thức chung hoặc tải ảnh bên trái.</span>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <article class="chat-entry assistant-entry">
+          <div class="entry-meta">
+            <i data-lucide="stethoscope"></i>
+            <span>Trợ lý chẩn đoán hình ảnh</span>
+          </div>
+          <div class="entry-sections">
+            <div class="entry-section">
+              <h4>Sẵn sàng hỗ trợ</h4>
+              <p>Hãy tải ảnh siêu âm tuyến vú ở khung bên trái để xem vùng nghi ngờ được khoanh tự động, nhận gợi ý đánh giá lành/ác tính và đặt câu hỏi về kết quả của bạn.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="prompt-chips" id="promptChips">
+        <button type="button" class="chip-btn" data-prompt="Giải thích ý nghĩa tỉ lệ diện tích và tỉ lệ Cao / Rộng của vùng tổn thương?">Giải thích chỉ số hình thái</button>
+        <button type="button" class="chip-btn" data-prompt="Dấu hiệu siêu âm nào giúp phân biệt lành tính và ác tính?">Phân biệt lành / ác tính</button>
+        <button type="button" class="chip-btn" data-prompt="Thang đo BI-RADS được áp dụng như thế nào?">Tham chiếu BI-RADS</button>
+      </div>
+
+      <form class="chat-composer" id="chatForm">
+        <input
+          type="text"
+          id="clinicalNoteInput"
+          class="note-input"
+          placeholder="Ghi chú lâm sàng tùy chọn (vd: nữ 42 tuổi, sờ thấy khối mềm)..."
+        />
+        <div class="composer-row">
+          <textarea
+            id="questionInput"
+            rows="2"
+            placeholder="Đặt câu hỏi về ca siêu âm hiện tại hoặc bệnh lý K vú..."
+            required
+          ></textarea>
+          <button type="submit" class="primary-btn send-btn" id="sendChatBtn">
+            <i data-lucide="send"></i>
+            <span>Gửi</span>
+          </button>
+        </div>
+      </form>
+
+      <footer class="medical-disclaimer">
+        <i data-lucide="shield-alert"></i>
+        <span>Công cụ hỗ trợ nghiên cứu AI. Kết quả không thay thế chẩn đoán của bác sĩ chuyên khoa.</span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="/static/vendor/lucide.min.js"></script>
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
