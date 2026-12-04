@@ -1,5 +1,8 @@
 .venv/
 .env
+.agent/
+.agents/
+AGENTS.md
 __pycache__/
 *.pyc
 .pytest_cache/
