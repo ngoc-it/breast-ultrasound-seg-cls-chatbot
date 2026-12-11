@@ -1,0 +1,18 @@
+[NGUỒN TÀI LIỆU: Balleyguier C et al. (2013), "Breast elastography: The technical process and its applications", Diagn Interv Imaging 94:503–513; Tài liệu hướng dẫn Sinh thiết lõi kim tuyến vú dưới hướng dẫn siêu âm — Bệnh viện Đại học Nam Cần Thơ]
+
+1. Các phương pháp cận lâm sàng bổ sung khi phát hiện tổn thương nghi ngờ:
+- Siêu âm Doppler màu: Đánh giá sự phân bố và tăng sinh mạch máu nuôi bên trong hoặc ngoại vi khối u (khối ác tính thường có tăng sinh mạch bất thường).
+- Siêu âm đàn hồi mô (Elastography): Đo độ cứng tương đối của khối u so với mô mỡ và mô tuyến xung quanh; mô ung thư thường cứng và ít biến dạng hơn mô lành.
+- Chụp nhũ ảnh (X-quang tuyến vú): Đặc biệt nhạy trong phát hiện các cụm vi vôi hóa nhỏ mà siêu âm khó quan sát hết.
+- Chụp cộng hưởng từ (MRI) tuyến vú: Thường dùng để đánh giá mức độ lan rộng, tổn thương đa ổ hoặc sàng lọc cho nhóm nguy cơ cao.
+
+2. Quy trình Sinh thiết lõi kim (Core Needle Biopsy) dưới hướng dẫn siêu âm:
+- Là tiêu chuẩn vàng về mô bệnh học để khẳng định chắc chắn tổn thương lành tính hay ác tính.
+- Thực hiện nhanh (khoảng 15–20 phút) sau khi gây tê tại chỗ, nên người bệnh chỉ cảm thấy tức nhẹ, ít đau.
+- Bác sĩ dùng đầu dò siêu âm định vị chính xác khối u để kim sinh thiết lấy 3–5 mẫu mô nhỏ gửi xét nghiệm giải phẫu bệnh (thường có kết quả sau vài ngày làm việc).
+
+3. Chuẩn bị trước khi đi khám chuyên khoa Vú:
+- Mang theo toàn bộ hồ sơ bệnh án, kết quả siêu âm, phim chụp nhũ ảnh và xét nghiệm cũ (nếu có) để bác sĩ so sánh diễn tiến theo thời gian.
+- Mặc trang phục rời hai mảnh rộng rãi, thuận tiện cho việc thăm khám và siêu âm.
+- Không thoa phấn, kem dưỡng da hoặc lăn khử mùi vùng ngực và nách vào ngày đi khám nếu có chỉ định chụp nhũ ảnh (vì hạt kim loại trong sản phẩm có thể gây nhiễu giả vi vôi hóa).
+- Ghi chú sẵn các triệu chứng (thời điểm phát hiện khối, mức độ đau theo chu kỳ kinh, tiền sử gia đình).

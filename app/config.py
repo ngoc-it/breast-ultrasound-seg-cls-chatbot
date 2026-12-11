@@ -10,10 +10,15 @@ load_dotenv(BASE_DIR / ".env")
 
 MODELS_DIR = BASE_DIR / "models"
 FRONTEND_DIR = BASE_DIR / "frontend"
+PROMPTS_DIR = BASE_DIR / "app" / "prompts"
+KNOWLEDGE_DATA_DIR = BASE_DIR / "data"
+
+SYSTEM_PROMPT_PATH = PROMPTS_DIR / "clinical_system_prompt.txt"
+KNOWLEDGE_BASE_PATH = PROMPTS_DIR / "breast_cancer_knowledge.txt"
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_PRIMARY_MODEL = os.environ.get("GEMINI_PRIMARY_MODEL", "gemini-3.5-flash-lite").strip()
-GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemma-4-31b-it").strip()
+GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite").strip()
 
 SEGMENTATION_MODEL_PATH = MODELS_DIR / "busi_resnet34_att_unet.pt"
 CLASSIFICATION_MODEL_PATH = MODELS_DIR / "busi_effcientnet_v2.pt"
@@ -22,8 +27,7 @@ CLASSIFICATION_MODEL_PATH = MODELS_DIR / "busi_effcientnet_v2.pt"
 # Riêng ResNet34-Attention-UNet sẽ tự động ghi đè theo metadata 'image_size' (256x256) lưu trong .pt.
 IMAGE_SIZE = (384, 384)
 
-# Ngưỡng nhị phân hóa xác suất sigmoid dự phòng khi file .pt không lưu sẵn 'threshold'.
-# Lưu ý: busi_resnet34_att_unet.pt thực tế dùng ngưỡng 0.34 (tối ưu val IoU khi train) nếu người dùng không chỉnh tay.
+# Ngưỡng nhị phân hóa xác suất sigmoid chuẩn (0.5) áp dụng mặc định cho phân đoạn.
 DEFAULT_SEG_THRESHOLD = 0.5
 
 # Diện tích tối thiểu (64 px trên khung 256x256, ~0.1% ảnh) lấy từ hậu xử lý của busi-mammo-unet.ipynb:

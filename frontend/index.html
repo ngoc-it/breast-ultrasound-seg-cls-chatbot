@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trạm Chẩn Đoán Siêu Âm Vú BUSI - Phân Đoạn &amp; Phân Loại</title>
+  <title>Hỗ Trợ Chẩn Đoán Siêu Âm Tuyến Vú</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,8 +19,8 @@
         <i data-lucide="scan-search"></i>
       </span>
       <div>
-        <h1 class="brand-title">Trạm Chẩn Đoán Siêu Âm Vú BUSI</h1>
-        <p class="brand-subtitle">Phân đoạn tổn thương &amp; Hỏi đáp lâm sàng tuyến vú</p>
+        <h1 class="brand-title">Hỗ Trợ Chẩn Đoán Siêu Âm Vú</h1>
+        <p class="brand-subtitle">Phân tích hình ảnh &amp; Tư vấn lâm sàng</p>
       </div>
     </div>
 
@@ -42,14 +42,9 @@
         </div>
 
         <div class="toolbar-actions">
-          <label class="inline-control" for="thresholdInput">
-            <span>Ngưỡng</span>
-            <input type="range" id="thresholdInput" min="0.10" max="0.90" step="0.05" value="0.34" />
-            <output id="thresholdValue" class="mono-num">0.34</output>
-          </label>
-          <button type="button" class="secondary-btn" id="reanalyzeBtn" disabled>
-            <i data-lucide="refresh-cw"></i>
-            <span>Cập nhật</span>
+          <button type="button" class="secondary-btn" id="exportPdfBtn" disabled title="Xuất phiếu kết quả PDF kèm ảnh">
+            <i data-lucide="file-down"></i>
+            <span>Xuất PDF</span>
           </button>
           <button type="button" class="primary-btn" id="uploadTriggerBtn">
             <i data-lucide="upload"></i>
@@ -113,6 +108,7 @@
               <dd class="mono-num" id="metricAspect">--</dd>
             </div>
           </dl>
+          <p class="cls-placeholder" id="morphSummaryText" style="margin-top: 8px; font-size: 0.78rem;"></p>
         </div>
 
         <div class="classification-section">
@@ -146,18 +142,12 @@
       </div>
 
       <div class="prompt-chips" id="promptChips">
-        <button type="button" class="chip-btn" data-prompt="Giải thích ý nghĩa tỉ lệ diện tích và tỉ lệ Cao / Rộng của vùng tổn thương?">Giải thích chỉ số hình thái</button>
+        <button type="button" class="chip-btn" data-prompt="Giải thích cơ sở hình thái và lý do nhận định lành / ác tính của ca này?">Giải thích cơ sở nhận định</button>
         <button type="button" class="chip-btn" data-prompt="Dấu hiệu siêu âm nào giúp phân biệt lành tính và ác tính?">Phân biệt lành / ác tính</button>
         <button type="button" class="chip-btn" data-prompt="Thang đo BI-RADS được áp dụng như thế nào?">Tham chiếu BI-RADS</button>
       </div>
 
       <form class="chat-composer" id="chatForm">
-        <input
-          type="text"
-          id="clinicalNoteInput"
-          class="note-input"
-          placeholder="Ghi chú lâm sàng tùy chọn (vd: nữ 42 tuổi, sờ thấy khối mềm)..."
-        />
         <div class="composer-row">
           <textarea
             id="questionInput"

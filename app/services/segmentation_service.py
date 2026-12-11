@@ -12,6 +12,7 @@ from app.schemas.analysis import ModelStatus, SegmentationResult
 from app.services.postprocessing import (
     compute_lesion_metrics,
     compute_segmentation_eval_metrics,
+    extract_morphology_features,
     postprocess_mask,
     render_visual_layers,
 )
@@ -47,7 +48,7 @@ class SegmentationService:
             self.model = model
             raw_size = ckpt.get("image_size", IMAGE_SIZE)
             self.image_size = (int(raw_size[0]), int(raw_size[1]))
-            self.default_threshold = float(ckpt.get("threshold", DEFAULT_SEG_THRESHOLD))
+            self.default_threshold = DEFAULT_SEG_THRESHOLD
             self.best_val_iou = ckpt.get("best_validation_iou")
             self.load_error = None
             return True
@@ -105,6 +106,7 @@ class SegmentationService:
             prob_full, threshold=used_threshold, min_pixels=scaled_min_pixels
         )
         area_px, area_pct, bbox = compute_lesion_metrics(mask)
+        morphology = extract_morphology_features(mask, orig_gray, bbox)
 
         has_gt = False
         iou_val: Optional[float] = None
@@ -137,5 +139,6 @@ class SegmentationService:
             iou=iou_val,
             recall=recall_val,
             primary_bbox=bbox,
+            morphology=morphology,
             **layers,
         )

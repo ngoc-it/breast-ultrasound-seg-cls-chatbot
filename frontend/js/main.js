@@ -2,7 +2,7 @@
  * Application entry point: wires health check, upload/drag-drop, viewer controls, and chat.
  */
 
-import { analyzeUltrasound, sendClinicalQuestion } from "./api.js";
+import { analyzeUltrasound, exportReportPdf, sendClinicalQuestion } from "./api.js";
 import { ClinicalChat } from "./chat.js";
 import { renderMorphometrics } from "./metrics.js";
 import { UltrasoundViewer } from "./viewer.js";
@@ -11,6 +11,7 @@ const state = {
   currentFile: null,
   currentAnalysis: null,
   chatHistory: [],
+  lastChatSections: [],
 };
 
 const viewer = new UltrasoundViewer();
@@ -21,18 +22,18 @@ async function runAnalysis(file) {
     return;
   }
   state.currentFile = file;
-  const threshold = Number(document.getElementById("thresholdInput").value);
-  const reanalyzeBtn = document.getElementById("reanalyzeBtn");
+  const exportPdfBtn = document.getElementById("exportPdfBtn");
 
   viewer.setLoading(true);
-  reanalyzeBtn.disabled = true;
+  exportPdfBtn.disabled = true;
 
   try {
-    const result = await analyzeUltrasound(file, threshold);
+    const result = await analyzeUltrasound(file, 0.5);
     state.currentAnalysis = result;
+    state.lastChatSections = [];
     viewer.setAnalysisLayers(result.segmentation);
     renderMorphometrics(result);
-    reanalyzeBtn.disabled = false;
+    exportPdfBtn.disabled = false;
   } catch (err) {
     chat.appendErrorMessage(`Không thể phân tích ảnh: ${err.message}`);
   } finally {
@@ -78,15 +79,32 @@ function bindEvents() {
     }
   });
 
-  const thresholdInput = document.getElementById("thresholdInput");
-  const thresholdValue = document.getElementById("thresholdValue");
-  thresholdInput.addEventListener("input", () => {
-    thresholdValue.textContent = Number(thresholdInput.value).toFixed(2);
-  });
+  document.getElementById("exportPdfBtn").addEventListener("click", async () => {
+    if (!state.currentAnalysis) {
+      return;
+    }
+    const exportBtn = document.getElementById("exportPdfBtn");
+    exportBtn.disabled = true;
 
-  document.getElementById("reanalyzeBtn").addEventListener("click", () => {
-    if (state.currentFile) {
-      runAnalysis(state.currentFile);
+    try {
+      const pdfBlob = await exportReportPdf({
+        analysis_context: state.currentAnalysis,
+        clinical_note: null,
+        chat_sections: state.lastChatSections,
+        preferred_layer: viewer.currentLayer === "overlay" ? "overlay" : "contour",
+      });
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = "phieu-ket-qua-sieu-am-vu.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      chat.appendErrorMessage(`Không thể xuất PDF: ${err.message}`);
+    } finally {
+      exportBtn.disabled = false;
     }
   });
 
@@ -119,16 +137,14 @@ function bindEvents() {
   document.getElementById("chatForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const qInput = document.getElementById("questionInput");
-    const noteInput = document.getElementById("clinicalNoteInput");
     const sendBtn = document.getElementById("sendChatBtn");
 
     const question = qInput.value.trim();
     if (!question) {
       return;
     }
-    const clinicalNote = noteInput.value.trim() || null;
 
-    chat.appendUserMessage(question, clinicalNote);
+    chat.appendUserMessage(question, null);
     qInput.value = "";
     sendBtn.disabled = true;
     chat.appendTypingIndicator();
@@ -136,12 +152,13 @@ function bindEvents() {
     try {
       const response = await sendClinicalQuestion({
         question,
-        clinical_note: clinicalNote,
+        clinical_note: null,
         analysis_context: state.currentAnalysis,
         history: state.chatHistory.slice(-6),
       });
       chat.removeTypingIndicator();
       chat.appendAssistantResponse(response);
+      state.lastChatSections = response.answer_sections || [];
       const replySummary = response.answer_sections
         .map((s) => `${s.heading}: ${s.body}`)
         .join(" | ");

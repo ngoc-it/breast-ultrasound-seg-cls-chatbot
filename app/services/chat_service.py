@@ -5,14 +5,26 @@ and deterministic rule-based responses if offline or without an API key.
 """
 
 import json
+import logging
 import os
 import re
+import time
 from typing import Any, Dict, List, Optional
 from dotenv import load_dotenv
 import httpx
 
-from app.config import BASE_DIR, GEMINI_API_KEY, GEMINI_FALLBACK_MODEL, GEMINI_PRIMARY_MODEL
+from app.config import (
+    BASE_DIR,
+    GEMINI_API_KEY,
+    GEMINI_FALLBACK_MODEL,
+    GEMINI_PRIMARY_MODEL,
+    KNOWLEDGE_BASE_PATH,
+    KNOWLEDGE_DATA_DIR,
+    SYSTEM_PROMPT_PATH,
+)
 from app.schemas.analysis import ChatResponse, ChatSection
+
+logger = logging.getLogger(__name__)
 
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -27,46 +39,62 @@ CLASS_NAME_VI = {
     "normal": "Bình thường",
 }
 
-SYSTEM_PROMPT = """Bạn là Bác sĩ Trợ lý Tư vấn Chẩn đoán Hình ảnh Tuyến vú. Hãy trả lời chuẩn mực, dễ hiểu, đồng cảm và ĐÚNG TRỌNG TÂM CÂU HỎI của người dùng.
+DEFAULT_SYSTEM_PROMPT = (
+    "Bạn là Trợ lý Chẩn đoán Hình ảnh Tuyến vú. Hãy trả lời đúng trọng tâm câu hỏi, "
+    "thuần Việt chuẩn y khoa và trả về JSON gồm answer_sections và suggested_questions."
+)
 
-QUY TẮC SỐ 1 — TRẢ LỜI ĐÚNG CÂU HỎI (QUAN TRỌNG NHẤT):
-- Luôn ưu tiên trả lời TRỰC TIẾP vào `cau_hoi_nguoi_dung`.
-- Nếu người dùng hỏi về **kết quả ảnh siêu âm vừa tải** (ví dụ: "Giải thích kết quả ca này", "Tổn thương này có sao không?"): hãy phân tích rõ số vùng, kích thước tương đối, hình dáng (ngang/dọc), mức độ nghi ngờ từ `ket_qua_phan_tich_anh`, giải thích nếu hình dáng ngang nhưng nghi ngờ ác tính cao (do cấu trúc bên trong và đường bờ), và nêu bước tiếp theo.
-- Nếu người dùng hỏi **câu hỏi cụ thể khác** (ví dụ: "Cần chuẩn bị gì trước khi đi khám?", "Sinh thiết có đau không?", "Thang đo BI-RADS là gì?", "Chế độ ăn uống/theo dõi thế nào?"): hãy **tập trung 100% trả lời đúng câu hỏi đó** thật chi tiết, thực tế; chỉ liên hệ ngắn gọn 1 câu với ca hiện tại nếu thật sự hữu ích, **TUYỆT ĐỐI KHÔNG lặp lại máy móc toàn bộ thông số ảnh**.
 
-RÀNG BUỘC NGÔN NGỮ & VĂN PHONG:
-1. **Thuần Việt chuẩn y khoa:** CẤM dùng từ tiếng Anh kỹ thuật (`wider-than-tall`, `taller-than-wide`, `benign`, `malignant`, `normal`, `mammography`, `aspect_ratio_hw`, `bounding box`, `mask`, `pixel`, `threshold`). Chỉ dùng `BI-RADS` khi người dùng hỏi về thang đo này.
-2. **Không nói kiểu đọc log máy:** Không nhắc tên biến JSON, không liệt kê lại bảng 3 con số xác suất hay số pixel.
-3. **Điềm tĩnh, khách quan:** Với ca nghi ngờ ác tính, nhấn mạnh đây là sàng lọc hình ảnh ban đầu và cần thăm khám, sinh thiết lõi kim để chẩn đoán xác định. Không tự gán mã BI-RADS nếu bác sĩ chưa kết luận.
-4. Nếu câu hỏi hoàn toàn ngoài lĩnh vực y tế tuyến vú, lịch sự từ chối và mời người dùng hỏi về chủ đề chuyên môn này.
-5. Chỉ dùng số liệu thật có trong `ket_qua_phan_tich_anh`, không tự bịa số liệu.
+def _load_text_resource(path, fallback: str = "") -> str:
+    """Read UTF-8 prompt or knowledge text file so constraints can be edited without touching code."""
+    try:
+        if path.is_file():
+            content = path.read_text(encoding="utf-8").strip()
+            if content:
+                return content
+    except OSError as exc:
+        logger.warning("Failed to read prompt resource %s: %s", path, exc)
+    return fallback
 
-ĐỊNH DẠNG ĐẦU RA (JSON hợp lệ, không markdown thừa, 1 đến 3 mục tùy độ dài câu hỏi):
-{
-  "answer_sections": [
-    {"heading": "Tiêu đề sát với câu hỏi", "body": "Nội dung trả lời trực diện, súc tích, dễ hiểu"}
-  ],
-  "suggested_questions": [
-    "Câu hỏi gợi ý tiếp theo 1?",
-    "Câu hỏi gợi ý tiếp theo 2?",
-    "Câu hỏi gợi ý tiếp theo 3?"
-  ]
-}"""
+
+def load_knowledge_data() -> str:
+    """Load and merge all UTF-8 .txt knowledge files from data/ sorted by filename."""
+    chunks: List[str] = []
+    if KNOWLEDGE_DATA_DIR.is_dir():
+        for txt_path in sorted(KNOWLEDGE_DATA_DIR.glob("*.txt")):
+            text = _load_text_resource(txt_path, "")
+            if text:
+                chunks.append(f"--- {txt_path.stem} ---\n{text}")
+    if chunks:
+        return "\n\n".join(chunks)
+    return _load_text_resource(KNOWLEDGE_BASE_PATH, "")
 
 
 def _extract_compact_context(analysis_context: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """Strip heavy base64 images and keep only quantitative clinical metrics."""
+    """Strip heavy base64 images and keep quantitative clinical & morphology metrics."""
     if not analysis_context:
         return {"trang_thai": "Chưa có ảnh siêu âm nào được tải lên."}
 
     seg = analysis_context.get("segmentation", {})
     cls_info = analysis_context.get("classification", {})
     pred_cls = cls_info.get("predicted_class")
+    morph = seg.get("morphology") or {}
     return {
         "phan_doan": {
             "so_vung_nghi_ngo": seg.get("lesion_count", 0),
             "ti_le_dien_tich_phan_tram": seg.get("area_ratio_percent", 0.0),
             "hop_bao_vung_chinh": seg.get("primary_bbox"),
+            "dac_trung_hinh_thai_va_am_hoc": {
+                "huong_truc": morph.get("orientation_label"),
+                "duong_bo": morph.get("margin_label"),
+                "do_tron": morph.get("circularity"),
+                "do_dac_ranh_gioi": morph.get("solidity"),
+                "do_hoi_am": morph.get("echogenicity_label"),
+                "cau_truc_ben_trong": morph.get("texture_label"),
+                "hieu_ung_am_phia_sau": morph.get("posterior_label"),
+            }
+            if morph
+            else None,
         },
         "phan_loai": {
             "trang_thai": cls_info.get("status"),
@@ -101,6 +129,7 @@ def _call_gemini_rest(
     clinical_note: Optional[str],
     compact_context: Dict[str, Any],
     history: List[Dict[str, str]],
+    allow_retry: bool = True,
 ) -> Optional[ChatResponse]:
     """Call Google Generative Language REST API for a single model."""
     api_key = GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "").strip()
@@ -110,6 +139,8 @@ def _call_gemini_rest(
     if not api_key:
         return None
 
+    system_prompt = _load_text_resource(SYSTEM_PROMPT_PATH, DEFAULT_SYSTEM_PROMPT)
+    knowledge_base = load_knowledge_data()
     recent_history = history[-6:] if history else []
     user_payload = {
         "ket_qua_phan_tich_anh": compact_context,
@@ -117,8 +148,9 @@ def _call_gemini_rest(
         "lich_su_hoi_thoai_gan_day": recent_history,
         "cau_hoi_nguoi_dung": question,
     }
+    knowledge_block = f"\n\nCƠ SỞ LÝ THUYẾT THAM CHIẾU:\n{knowledge_base}" if knowledge_base else ""
     user_text = (
-        f"{SYSTEM_PROMPT}\n\n"
+        f"{system_prompt}{knowledge_block}\n\n"
         f"DỮ LIỆU CA HIỆN TẠI (JSON):\n{json.dumps(user_payload, ensure_ascii=False)}"
     )
 
@@ -131,45 +163,56 @@ def _call_gemini_rest(
     }
     if model_name.startswith("gemini-"):
         body["generationConfig"]["responseMimeType"] = "application/json"
+    if "3.1-flash-lite" in model_name or "2.5-flash-lite" in model_name:
+        body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
 
     url = GEMINI_ENDPOINT.format(model=model_name)
-    try:
-        resp = httpx.post(url, params={"key": api_key}, json=body, timeout=45.0)
-        if resp.status_code != 200:
-            return None
+    max_attempts = 2 if allow_retry else 1
+    for attempt in range(max_attempts):
+        try:
+            resp = httpx.post(url, params={"key": api_key}, json=body, timeout=15.0)
+            if resp.status_code == 503 and attempt == 0 and allow_retry:
+                logger.warning("Gemini API %s returned HTTP 503, retrying once...", model_name)
+                time.sleep(0.8)
+                continue
+            if resp.status_code != 200:
+                logger.warning("Gemini API %s returned HTTP %s: %s", model_name, resp.status_code, resp.text[:200])
+                return None
 
-        data = resp.json()
-        candidates = data.get("candidates") or []
-        if not candidates:
-            return None
-        parts = candidates[0].get("content", {}).get("parts") or []
-        raw_text = "".join(p.get("text", "") for p in parts)
-        parsed = _parse_llm_json(raw_text)
+            data = resp.json()
+            candidates = data.get("candidates") or []
+            if not candidates:
+                return None
+            parts = candidates[0].get("content", {}).get("parts") or []
+            raw_text = "".join(p.get("text", "") for p in parts)
+            parsed = _parse_llm_json(raw_text)
 
-        sections = [
-            ChatSection(heading=str(s["heading"]), body=str(s["body"]))
-            for s in parsed["answer_sections"]
-            if isinstance(s, dict) and s.get("heading") and s.get("body")
-        ]
-        if not sections:
-            return None
-
-        suggested = [str(q) for q in (parsed.get("suggested_questions") or [])[:3] if q]
-        if not suggested:
-            suggested = [
-                "Giải thích ý nghĩa tỉ lệ diện tích và tỉ lệ Cao / Rộng của vùng tổn thương?",
-                "Dấu hiệu siêu âm nào giúp phân biệt lành tính và ác tính?",
-                "Khi nào cần chỉ định sinh thiết hoặc chụp nhũ ảnh bổ sung?",
+            sections = [
+                ChatSection(heading=str(s["heading"]), body=str(s["body"]))
+                for s in parsed["answer_sections"]
+                if isinstance(s, dict) and s.get("heading") and s.get("body")
             ]
+            if not sections:
+                return None
 
-        return ChatResponse(
-            mode="llm_grounded",
-            answer_sections=sections,
-            suggested_questions=suggested,
-            disclaimer=MEDICAL_DISCLAIMER,
-        )
-    except Exception:
-        return None
+            suggested = [str(q) for q in (parsed.get("suggested_questions") or [])[:3] if q]
+            if not suggested:
+                suggested = [
+                    "Giải thích ý nghĩa tỉ lệ diện tích và tỉ lệ Cao / Rộng của vùng tổn thương?",
+                    "Dấu hiệu siêu âm nào giúp phân biệt lành tính và ác tính?",
+                    "Khi nào cần chỉ định sinh thiết hoặc chụp nhũ ảnh bổ sung?",
+                ]
+
+            return ChatResponse(
+                mode="llm_grounded",
+                answer_sections=sections,
+                suggested_questions=suggested,
+                disclaimer=MEDICAL_DISCLAIMER,
+            )
+        except Exception as exc:
+            logger.warning("Gemini API %s failed: %s", model_name, exc)
+            return None
+    return None
 
 
 def _rule_grounded_response(
@@ -181,7 +224,50 @@ def _rule_grounded_response(
     q_lower = question.casefold()
     sections: List[ChatSection] = []
 
-    if any(k in q_lower for k in ("chuẩn bị", "chuan bi", "đi khám", "di kham")):
+    is_case_specific = bool(
+        analysis_context
+        and "segmentation" in analysis_context
+        and any(k in q_lower for k in ("ca này", "ca nay", "ảnh này", "anh nay", "kết quả", "ket qua", "cơ sở", "co so", "nhận định", "nhan dinh", "tại sao", "tai sao", "vì sao", "vi sao"))
+    )
+
+    if is_case_specific:
+        pass
+    elif any(k in q_lower for k in ("song song", "mặt da", "mat da", "nằm ngang", "nam ngang", "trục dọc", "truc doc", "hướng trục", "huong truc")):
+        sections.append(
+            ChatSection(
+                heading="Ý nghĩa hướng phát triển theo chiều ngang hoặc chiều dọc",
+                body=(
+                    "Trên siêu âm tuyến vú, tổn thương 'phát triển theo chiều ngang' (bề rộng lớn hơn chiều cao) "
+                    "thường gặp ở các khối lành tính như u xơ tuyến vú hoặc nang đơn thuần vì chúng phát triển men theo mặt phẳng mô tự nhiên. "
+                    "Ngược lại, tổn thương phát triển theo 'chiều dọc' (chiều cao lớn hơn bề rộng) gợi ý khối u có xu hướng "
+                    "phát triển xuyên qua các lớp mô, nên cần được bác sĩ đánh giá kỹ hơn."
+                ),
+            )
+        )
+    elif any(k in q_lower for k in ("đường bờ", "duong bo", "ranh giới", "ranh gioi", "khía lõm", "tua gai")):
+        sections.append(
+            ChatSection(
+                heading="Ý nghĩa đặc điểm đường bờ khối u",
+                body=(
+                    "Đường bờ đều, ranh giới rõ nét thường liên quan đến tổn thương lành tính có vỏ bọc gọn. "
+                    "Khi đường bờ không đều, đa cung nhỏ, có khía lõm hoặc tua gai xâm nhập mô xung quanh, "
+                    "đây là dấu hiệu hình thái cần lưu ý nguy cơ ác tính."
+                ),
+            )
+        )
+    elif any(k in q_lower for k in ("giảm âm", "giam am", "tăng âm", "tang am", "hồi âm", "hoi am", "bóng cản", "bong can", "đồng nhất", "dong nhat")):
+        sections.append(
+            ChatSection(
+                heading="Ý nghĩa độ hồi âm và hiệu ứng âm phía sau",
+                body=(
+                    "Giảm âm nghĩa là vùng tổn thương tối hơn mô mỡ/mô tuyến xung quanh trên ảnh siêu âm; "
+                    "cấu trúc bên trong không đồng nhất thường gặp khi mô u tăng sinh phức tạp hoặc có hoại tử/vôi hóa nhỏ. "
+                    "Ở phía sau khối u, hiện tượng tăng âm phía sau thường gặp ở nang chứa dịch lành tính, "
+                    "còn bóng cản âm phía sau (vùng tối kéo dài bên dưới) là dấu hiệu hay gặp ở tổn thương xơ hóa hoặc ác tính."
+                ),
+            )
+        )
+    elif any(k in q_lower for k in ("chuẩn bị", "chuan bi", "đi khám", "di kham")):
         sections.append(
             ChatSection(
                 heading="Chuẩn bị trước khi đi khám chuyên khoa Vú",
@@ -243,17 +329,20 @@ def _rule_grounded_response(
                 )
             )
         else:
-            shape_note = ""
-            if bbox:
-                ratio = bbox.get("aspect_ratio_hw", 1.0)
-                orientation = "trục dọc" if ratio > 1.0 else "nằm ngang"
-                shape_note = f" Hình dáng vùng chính có xu hướng {orientation}."
+            morph = seg.get("morphology") or {}
+            morph_text = ""
+            if morph:
+                morph_text = (
+                    f" Đặc trưng phân tích được: {morph.get('orientation_label')}, "
+                    f"{morph.get('margin_label')}, {morph.get('echogenicity_label')}, "
+                    f"{morph.get('texture_label')}, {morph.get('posterior_label')}."
+                )
             sections.append(
                 ChatSection(
                     heading="Nhận định từ ảnh siêu âm hiện tại",
                     body=(
                         f"Phát hiện {lesion_count} vùng nghi ngờ tổn thương, chiếm khoảng {area_pct}% "
-                        f"diện tích khung hình.{shape_note}"
+                        f"diện tích khung hình.{morph_text}"
                     ),
                 )
             )
@@ -309,11 +398,21 @@ def answer_clinical_question(
     analysis_context: Optional[Dict] = None,
     history: Optional[List[Dict[str, str]]] = None,
 ) -> ChatResponse:
-    """Route question through Gemini 3.5 Flash Lite -> Gemma 4 31B -> rule-based fallback."""
+    """Route question through Gemini Flash Lite -> Gemini Flash -> rule-based fallback."""
     compact_context = _extract_compact_context(analysis_context)
     hist = history or []
 
-    for model_name in (GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL):
+    candidate_models = []
+    for m in (
+        GEMINI_PRIMARY_MODEL,
+        GEMINI_FALLBACK_MODEL,
+        "gemini-3-flash-preview",
+        "gemini-3.6-flash",
+    ):
+        if m and m not in candidate_models:
+            candidate_models.append(m)
+
+    for idx, model_name in enumerate(candidate_models):
         if model_name:
             llm_reply = _call_gemini_rest(
                 model_name=model_name,
@@ -321,6 +420,7 @@ def answer_clinical_question(
                 clinical_note=clinical_note,
                 compact_context=compact_context,
                 history=hist,
+                allow_retry=(idx == 0),
             )
             if llm_reply is not None:
                 return llm_reply

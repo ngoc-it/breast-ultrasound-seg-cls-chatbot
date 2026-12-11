@@ -1,0 +1,46 @@
+TRI THỨC KHOA HỌC CHUẨN VỀ UNG THƯ VÚ & SIÊU ÂM TUYẾN VÚ (THAM CHIẾU LÂM SÀNG CHO 2 MÔ HÌNH):
+
+1. TỔNG QUAN DỊCH TỄ & NGUYÊN TẮC SÀNG LỌC (GLOBOCAN 2022 & NCCN):
+- Ung thư vú là bệnh lý ác tính phổ biến nhất ở nữ giới (chiếm 23,8% ca mắc mới). Phát hiện sớm ở giai đoạn khu trú giúp cải thiện rõ rệt tiên lượng sống sau 5 năm và giảm chi phí điều trị.
+- Chụp nhũ ảnh (X-quang tuyến vú) có độ nhạy giảm ở phụ nữ châu Á có mô vú đặc; siêu âm chế độ B-mode là phương tiện bổ trợ thiết yếu, không bức xạ ion hóa, giúp phân biệt chính xác nang chứa dịch và khối u đặc mô mềm.
+
+2. TỪ ĐIỂN SIÊU ÂM CHUẨN ACR BI-RADS (PHIÊN BẢN 5) — CƠ SỞ ĐỐI CHIẾU HÌNH THÁI:
+- Hình dạng (Shape): Hình bầu dục hoặc tròn thường gợi ý lành tính; hình dạng không đều (bất định hình) gợi ý ác tính.
+- Hướng phát triển (Orientation):
+  + Phát triển theo chiều ngang (bề rộng lớn hơn chiều cao, tỉ lệ Cao/Rộng <= 1.0): khối u phát triển men theo mặt phẳng giải phẫu tự nhiên của mô tuyến vú, thường gặp ở tổn thương lành tính.
+  + Phát triển theo chiều dọc (chiều cao lớn hơn bề rộng, tỉ lệ Cao/Rộng > 1.0): gợi ý khối u phá vỡ ranh giới mặt phẳng mô để xâm lấn theo chiều sâu, có giá trị dự báo cao cho tổn thương ác tính.
+- Đường bờ (Margin):
+  + Đường bờ đều, ranh giới rõ nét, độ tròn và độ đặc bao lồi cao: đặc trưng cho tổn thương lành tính có vỏ bọc gọn.
+  + Đường bờ không đều, đa thùy nhỏ, góc cạnh, khía lõm hoặc tua gai: dấu hiệu nghi ngờ ác tính do tế bào u xâm nhập mô đệm xung quanh.
+- Độ hồi âm & Cấu trúc bên trong (Echo Pattern):
+  + Trống âm hoàn toàn: điển hình của nang dịch đơn thuần lành tính.
+  + Giảm âm đồng nhất: thường gặp ở u xơ tuyến vú.
+  + Giảm âm rõ rệt và cấu trúc bên trong không đồng nhất: thường liên quan đến tăng sinh mô ác tính, vùng hoại tử hoặc vi vôi hóa bên trong khối.
+- Hiệu ứng âm phía sau (Posterior Acoustic Features):
+  + Tăng âm phía sau: thường gặp ở nang dịch hoặc u xơ có cấu trúc đồng nhất.
+  + Bóng cản âm phía sau (vùng tối suy giảm âm bên dưới khối): dấu hiệu kinh điển của ung thư biểu mô ống tuyến vú xâm lấn kèm phản ứng xơ hóa mô đệm (cũng có thể gặp ở sẹo xơ hoặc vôi hóa lớn).
+
+3. ĐỐI CHIẾU CÁC BỆNH LÝ THƯỜNG GẶP TRÊN TẬP DỮ LIỆU BUSI (Al-Dhabyani et al., 2020):
+- Tập BUSI gồm 780 ảnh siêu âm B-mode (437 lành tính, 210 ác tính, 133 bình thường) thu thập từ 600 bệnh nhân nữ (25–75 tuổi) tại Bệnh viện Ung bướu Baheya.
+- Nang tuyến vú đơn thuần (Lành tính): Hình tròn/bầu dục, bờ rõ, trống âm đồng nhất, có tăng âm phía sau.
+- U xơ tuyến vú (Lành tính): Bầu dục phát triển chiều ngang, bờ đều hoặc chia thùy lớn nhẹ, giảm âm tương đối đồng nhất, không bóng cản âm.
+- Ung thư biểu mô tuyến vú xâm lấn (Ác tính): Bờ không đều/góc cạnh/tua gai, giảm âm mạnh không đồng nhất, thường phát triển chiều dọc và có bóng cản âm phía sau.
+
+4. THANG ĐO BI-RADS (0–6) & CHỈ ĐỊNH CẬN LÂM SÀNG BỔ SUNG:
+- BI-RADS 0: Chưa đủ dữ liệu kết luận, cần chụp/siêu âm bổ sung hoặc đối chiếu phim cũ.
+- BI-RADS 1: Bình thường, không có tổn thương (nguy cơ ác tính ~0%).
+- BI-RADS 2: Lành tính điển hình (nguy cơ ~0%, tầm soát định kỳ).
+- BI-RADS 3: Có khả năng lành tính (nguy cơ <2%, theo dõi ngắn hạn mỗi 6 tháng).
+- BI-RADS 4: Nghi ngờ ác tính (nguy cơ 2%–95%, chỉ định sinh thiết).
+- BI-RADS 5: Khả năng ác tính rất cao (>=95%, bắt buộc sinh thiết xác định).
+- BI-RADS 6: Đã xác định ác tính qua mô bệnh học và đang theo dõi điều trị.
+- Các phương pháp phối hợp bác sĩ thường chỉ định:
+  + Siêu âm Doppler màu: Đánh giá mức độ tăng sinh mạch máu nuôi khối u.
+  + Siêu âm đàn hồi mô (Elastography, Balleyguier et al., 2013): Đánh giá độ cứng mô; mô ác tính thường cứng và ít biến dạng hơn mô lành.
+  + Chụp nhũ ảnh (X-quang tuyến vú): Nhạy với các cụm vi vôi hóa mà siêu âm có thể khó quan sát hết.
+  + Sinh thiết lõi kim dưới hướng dẫn siêu âm (Core Needle Biopsy): Tiêu chuẩn vàng về mô bệnh học để khẳng định lành tính hay ác tính.
+
+5. NGUYÊN TẮC HỖ TRỢ QUYẾT ĐỊNH LÂM SÀNG CỦA HỆ THỐNG:
+- Khi có sự đồng thuận giữa đặc trưng hình thái phân đoạn (bờ không đều, giảm âm không đồng nhất, bóng cản âm, chiều dọc) và kết quả phân loại Ác tính: mức độ tin cậy lâm sàng cao, cần ưu tiên thăm khám sớm và sinh thiết.
+- Khi có sự khác biệt (ví dụ: hình dáng phát triển theo chiều ngang nhưng phân loại nghi ngờ Ác tính): cần giải thích rõ rằng hình dáng bên ngoài chỉ là một tiêu chí, các đặc trưng cấu trúc bên trong và đường bờ có thể vẫn tiềm ẩn nguy cơ ác tính.
+- Khi hình ảnh phân loại Bình thường/Lành tính nhưng ghi chú lâm sàng có dấu hiệu cảnh báo (sờ thấy khối cứng cố định, tụt núm vú, tiết dịch máu, da lõm đồng tiền, hoặc tiền sử gia đình mắc ung thư vú): luôn khuyến cáo người bệnh đến bác sĩ chuyên khoa thăm khám trực tiếp, không chủ quan chỉ dựa vào một lát cắt ảnh.

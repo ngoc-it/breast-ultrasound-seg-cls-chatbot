@@ -1,11 +1,18 @@
 """FastAPI route definitions for health, image analysis, and clinical chat."""
 
 from typing import Optional
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 
-from app.schemas.analysis import AnalyzeResponse, ChatRequest, ChatResponse, HealthResponse
+from app.schemas.analysis import (
+    AnalyzeResponse,
+    ChatRequest,
+    ChatResponse,
+    HealthResponse,
+    PdfReportRequest,
+)
 from app.services.chat_service import answer_clinical_question
 from app.services.classification_service import ClassificationService
+from app.services.pdf_service import generate_clinical_pdf
 from app.services.preprocessing import decode_image_bytes
 from app.services.segmentation_service import SegmentationService
 
@@ -91,4 +98,23 @@ def clinical_chat(payload: ChatRequest) -> ChatResponse:
         clinical_note=payload.clinical_note,
         analysis_context=payload.analysis_context,
         history=payload.history,
+    )
+
+
+@router.post("/export-pdf")
+def export_pdf_report(payload: PdfReportRequest) -> Response:
+    """Generate and return a hospital-style breast ultrasound PDF report."""
+    if not payload.analysis_context or "segmentation" not in payload.analysis_context:
+        raise HTTPException(status_code=400, detail="Chưa có dữ liệu phân tích ảnh để xuất PDF.")
+
+    pdf_bytes = generate_clinical_pdf(
+        analysis_context=payload.analysis_context,
+        clinical_note=payload.clinical_note,
+        chat_sections=payload.chat_sections,
+        preferred_layer=payload.preferred_layer,
+    )
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="phieu-ket-qua-sieu-am-vu.pdf"'},
     )

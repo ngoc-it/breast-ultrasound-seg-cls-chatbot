@@ -34,6 +34,21 @@ class LesionBoundingBox(BaseModel):
     aspect_ratio_hw: float
 
 
+class MorphologyFeatures(BaseModel):
+    """Quantitative ultrasound morphometrics & acoustic features derived from mask."""
+
+    circularity: float
+    solidity: float
+    orientation_label: str
+    margin_label: str
+    echo_ratio: float
+    echogenicity_label: str
+    heterogeneity_std: float
+    texture_label: str
+    posterior_ratio: float
+    posterior_label: str
+
+
 class SegmentationResult(BaseModel):
     """Segmentation outputs, morphometrics, optional GT metrics, and encoded preview layers."""
 
@@ -45,6 +60,7 @@ class SegmentationResult(BaseModel):
     iou: Optional[float] = None
     recall: Optional[float] = None
     primary_bbox: Optional[LesionBoundingBox] = None
+    morphology: Optional[MorphologyFeatures] = None
     original_image_b64: str
     preprocessed_image_b64: str
     overlay_image_b64: str
@@ -96,3 +112,12 @@ class ChatResponse(BaseModel):
     answer_sections: List[ChatSection]
     suggested_questions: List[str]
     disclaimer: str
+
+
+class PdfReportRequest(BaseModel):
+    """Request payload for exporting a hospital-style breast ultrasound PDF report."""
+
+    analysis_context: Dict
+    clinical_note: Optional[str] = Field(default=None, max_length=1000)
+    chat_sections: List[ChatSection] = Field(default_factory=list)
+    preferred_layer: str = Field(default="contour")

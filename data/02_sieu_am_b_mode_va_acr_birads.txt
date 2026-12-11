@@ -1,0 +1,32 @@
+[NGUỒN TÀI LIỆU: American College of Radiology (ACR) — Breast Imaging Reporting and Data System (BI-RADS) Atlas, 5th Edition; Tài liệu kỹ thuật siêu âm tuyến vú B-mode]
+
+1. Nguyên lý siêu âm tuyến vú B-mode:
+Sử dụng đầu dò mảng tuyến tính tần số cao (7,5–15 MHz) phát sóng âm phản hồi từ ranh giới các lớp mô có trở kháng âm khác nhau (da, mỡ dưới da, mô tuyến vú sợi-tuyến, cơ ngực). Chụp nhũ ảnh (X-quang) bị giảm độ nhạy ở phụ nữ châu Á có mô vú đặc, nên siêu âm B-mode là phương tiện bổ trợ thiết yếu, an toàn (không bức xạ ion hóa) và phân biệt rõ nang dịch với khối u đặc.
+
+2. Từ điển chuẩn ACR BI-RADS đánh giá khối u trên siêu âm:
+- Hình dạng:
+  + Hình bầu dục hoặc tròn: thường gợi ý lành tính.
+  + Hình dạng không đều: gợi ý tổn thương ác tính.
+- Hướng phát triển (Orientation trong ACR BI-RADS 5th Edition):
+  + Bề rộng lớn hơn chiều cao (tỉ lệ Cao/Rộng < 1.0, hướng song song mặt phẳng mô).
+  + Chiều cao lớn hơn bề rộng (tỉ lệ Cao/Rộng > 1.0, hướng không song song mặt phẳng mô): có giá trị gợi ý nguy cơ ác tính cao hơn khi đi kèm bất thường đường bờ và hồi âm.
+  + LƯU Ý QUAN TRỌNG THEO ACR BI-RADS: Hướng phát triển (Cao/Rộng) chỉ là một đặc điểm mô tả hình học, KHÔNG dùng để cố định hay khẳng định khối u là lành tính hay ác tính. Thực tế lâm sàng, nhiều khối ung thư vú (như ung thư thể nhầy, thể tủy hoặc khối đa cung kích thước lớn) vẫn có bề rộng lớn hơn chiều cao (Cao/Rộng < 1.0). Đánh giá phải dựa trên tổng hòa các dấu hiệu (đường bờ, độ hồi âm, cấu trúc bên trong, hiệu ứng âm sau) và xác định bằng mô bệnh học.
+- Đường bờ và ranh giới:
+  + Đường bờ đều, ranh giới sắc nét rõ ràng: đặc trưng của tổn thương lành tính có vỏ bọc gọn.
+  + Đường bờ không rõ, đa thùy nhỏ, góc cạnh nhọn, khía lõm hoặc tua gai: dấu hiệu nghi ngờ ác tính do tế bào u xâm lấn mô đệm.
+- Độ hồi âm & Cấu trúc bên trong:
+  + Trống âm hoàn toàn: điển hình của nang dịch đơn thuần lành tính.
+  + Giảm âm đồng nhất: thường gặp ở u xơ tuyến vú.
+  + Giảm âm rõ rệt và không đồng nhất: thường gặp ở tổn thương ác tính do tăng sinh phức tạp, hoại tử hoặc vi vôi hóa.
+- Hiệu ứng âm phía sau khối u:
+  + Tăng âm phía sau: thường gặp ở nang chứa dịch hoặc u xơ đồng nhất.
+  + Bóng cản âm phía sau (vùng tối suy giảm âm bên dưới): dấu hiệu kinh điển của ung thư biểu mô ống xâm lấn kèm xơ hóa mô đệm.
+
+3. Thang phân loại BI-RADS (0 đến 6):
+- BI-RADS 0: Chưa đủ thông tin kết luận, cần chụp/siêu âm bổ sung hoặc đối chiếu phim cũ.
+- BI-RADS 1: Bình thường — không có tổn thương (nguy cơ ác tính ~0%).
+- BI-RADS 2: Lành tính điển hình (nguy cơ ác tính ~0%, khám định kỳ hàng năm).
+- BI-RADS 3: Có khả năng lành tính (nguy cơ ác tính < 2%, theo dõi ngắn hạn mỗi 6 tháng).
+- BI-RADS 4: Nghi ngờ ác tính (nguy cơ 2%–95%, chia 4A/4B/4C — chỉ định sinh thiết).
+- BI-RADS 5: Khả năng ác tính rất cao (>= 95%, bắt buộc sinh thiết xác định).
+- BI-RADS 6: Đã có kết quả mô bệnh học xác định ác tính, đang theo dõi điều trị.

@@ -13,10 +13,18 @@ export function renderMorphometrics(analysis) {
   const cls = analysis.classification;
 
   document.getElementById("metricLesions").textContent = String(seg.lesion_count);
-  document.getElementById("metricAreaRatio").textContent = `${seg.area_ratio_percent}% (${seg.area_pixels} px)`;
+  document.getElementById("metricAreaRatio").textContent = `${seg.area_ratio_percent}%`;
   document.getElementById("metricAspect").textContent = seg.primary_bbox
-    ? `${seg.primary_bbox.aspect_ratio_hw} (${seg.primary_bbox.width}x${seg.primary_bbox.height})`
+    ? String(seg.primary_bbox.aspect_ratio_hw)
     : "--";
+
+  const morphEl = document.getElementById("morphSummaryText");
+  if (morphEl) {
+    const m = seg.morphology;
+    morphEl.textContent = m
+      ? `${m.orientation_label} · ${m.margin_label} · ${m.echogenicity_label} · ${m.texture_label} · ${m.posterior_label}.`
+      : "";
+  }
 
   const clsBox = document.getElementById("clsResultBox");
   clsBox.innerHTML = "";

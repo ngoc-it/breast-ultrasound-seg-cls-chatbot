@@ -1,0 +1,15 @@
+[NGUỒN TÀI LIỆU: Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A (2020), "Dataset of breast ultrasound images", Data in Brief, 28:104863, doi:10.1016/j.dib.2019.104863]
+
+1. Thông tin bộ dữ liệu BUSI (nền tảng huấn luyện 2 mô hình):
+- Thu thập thực tế tại Bệnh viện Ung bướu Baheya (Cairo, Ai Cập) bằng máy siêu âm kỹ thuật số LOGIQ E9 và LOGIQ S8.
+- Gồm 780 ảnh siêu âm B-mode của 600 bệnh nhân nữ (25–75 tuổi), chia 3 nhóm: 437 ảnh lành tính, 210 ảnh ác tính, 133 ảnh bình thường. Mỗi ảnh bệnh lý có mặt nạ chuẩn do bác sĩ chẩn đoán hình ảnh phác thảo.
+
+2. Đặc điểm phân biệt 3 nhóm bệnh lý phổ biến trên siêu âm:
+- Nhóm Bình thường: Nhu mô tuyến vú đồng đều theo lớp giải phẫu, không có khối khu trú giảm âm bất thường.
+- Nhóm Lành tính (thường gặp nhất là Nang vú và U xơ tuyến vú):
+  + Nang tuyến vú đơn thuần: Hình tròn hoặc bầu dục, bờ đều rõ nét, trống âm đồng nhất và có tăng âm phía sau.
+  + U xơ tuyến vú: Hình bầu dục phát triển theo chiều ngang, bờ đều hoặc chia thùy lớn nhẹ, giảm âm tương đối đồng nhất, không có bóng cản âm phía sau.
+- Nhóm Ác tính (Ung thư biểu mô tuyến vú tại chỗ hoặc xâm lấn):
+  + Hình dạng không đều, đường bờ tua gai, đa thùy nhỏ hoặc góc cạnh nhọn.
+  + Độ hồi âm giảm mạnh và cấu trúc bên trong không đồng nhất (có thể thấy vi vôi hóa).
+  + Thường phát triển theo chiều dọc và xuất hiện bóng cản âm phía sau.

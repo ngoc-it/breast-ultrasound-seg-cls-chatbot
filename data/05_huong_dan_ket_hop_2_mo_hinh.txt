@@ -1,0 +1,12 @@
+[NGUỒN TÀI LIỆU: Quy chuẩn tích hợp hệ thống hỗ trợ chẩn đoán lâm sàng (CDSS) của đồ án]
+
+1. Vai trò phối hợp giữa 2 mô hình học sâu và Trợ lý ngôn ngữ:
+- Mô hình phân đoạn cung cấp vị trí tổn thương, tỉ lệ diện tích trên khung hình, tỉ lệ Cao/Rộng và 5 đặc trưng hình thái - âm học định lượng (hướng phát triển, đường bờ, độ hồi âm, cấu trúc bên trong, hiệu ứng âm phía sau).
+- Mô hình phân loại cung cấp xác suất thuộc 3 nhóm: Bình thường, Lành tính, Ác tính.
+- Trợ lý ngôn ngữ tổng hợp dữ liệu từ cả 2 mô hình kết hợp ghi chú lâm sàng để giải thích cơ sở nhận định cho bác sĩ và hướng dẫn dễ hiểu cho bệnh nhân.
+
+2. Nguyên tắc đối chiếu lâm sàng bắt buộc:
+- Trường hợp đồng thuận cao: Các đặc trưng hình thái (bờ không đều, giảm âm không đồng nhất, bóng cản âm, phát triển chiều dọc) cùng hướng về kết quả phân loại Ác tính → nhấn mạnh mức độ nghi ngờ cao, khuyến nghị khám chuyên khoa sớm và sinh thiết lõi kim.
+- Trường hợp khối u có bề rộng lớn hơn chiều cao (Cao/Rộng < 1.0) nhưng phân loại Ác tính cao: phải nhấn mạnh rõ ràng rằng theo ACR BI-RADS 5th Edition, tỉ lệ Cao/Rộng KHÔNG quyết định lành hay ác tính; nhiều khối u ác tính vẫn có bề rộng lớn hơn chiều cao, và chính các đặc điểm như giảm âm rõ rệt, cấu trúc hồi âm không đồng nhất, đường bờ đa cung/không đều hoặc bóng cản âm mới là cơ sở dẫn đến nhận định nghi ngờ ác tính.
+- Trường hợp ảnh nghiêng về Lành tính/Bình thường nhưng ghi chú lâm sàng có triệu chứng cảnh báo (khối cứng cố định, tụt núm vú, tiết dịch máu, da lõm, tiền sử gia đình): nhắc người bệnh không chủ quan chỉ dựa vào một lát cắt ảnh và cần được bác sĩ khám trực tiếp.
+- Tuyệt đối không tự gán mã BI-RADS chính thức và luôn trích dẫn nguồn tài liệu tham khảo phù hợp khi giải thích kiến thức chuyên môn.

@@ -36,15 +36,18 @@ def test_analyze_endpoint_returns_segmentation_and_classification():
     resp = client.post(
         "/api/analyze",
         files={"file": ("sample.png", png_bytes, "image/png")},
-        data={"threshold": "0.34"},
     )
     assert resp.status_code == 200
     data = resp.json()
+    assert data["segmentation"]["threshold_used"] == 0.5
     assert data["image_width"] == 256
     assert data["image_height"] == 256
     assert data["segmentation"]["has_ground_truth"] is False
     assert data["segmentation"]["iou"] is None
     assert data["segmentation"]["overlay_image_b64"].startswith("data:image/png;base64,")
+    if data["segmentation"]["lesion_count"] > 0:
+        assert data["segmentation"]["morphology"] is not None
+        assert "margin_label" in data["segmentation"]["morphology"]
     assert data["classification"]["status"] == "ready"
     assert data["classification"]["predicted_class"] in ("benign", "malignant", "normal")
     assert set(data["classification"]["probabilities"].keys()) == {"benign", "malignant", "normal"}
@@ -92,3 +95,29 @@ def test_chat_endpoint_returns_structured_sections():
 def test_favicon_and_local_lucide_served():
     assert client.get("/favicon.ico").status_code == 200
     assert client.get("/static/vendor/lucide.min.js").status_code == 200
+
+
+def test_export_pdf_endpoint_returns_valid_pdf():
+    png_bytes = _make_sample_ultrasound_png()
+    analyze_resp = client.post(
+        "/api/analyze",
+        files={"file": ("sample.png", png_bytes, "image/png")},
+        data={"threshold": "0.34"},
+    )
+    assert analyze_resp.status_code == 200
+    analysis_data = analyze_resp.json()
+
+    pdf_resp = client.post(
+        "/api/export-pdf",
+        json={
+            "analysis_context": analysis_data,
+            "clinical_note": "Nữ 42 tuổi, kiểm tra định kỳ",
+            "chat_sections": [
+                {"heading": "Nhận định tổng quan", "body": "Khối tổn thương khu trú, cần theo dõi định kỳ."}
+            ],
+            "preferred_layer": "contour",
+        },
+    )
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.headers["content-type"] == "application/pdf"
+    assert pdf_resp.content.startswith(b"%PDF-")
